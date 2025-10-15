@@ -1,0 +1,113 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Java / Maven
+java/target/
+java/*.jar
+java/*.war
+java/*.ear
+java/*.class
+java/.classpath
+java/.project
+java/.settings/
+java/bin/
+
+# Maven
+.mvn/
+mvnw
+mvnw.cmd
+
+# Node.js
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+package-lock.json
+yarn.lock
+
+# Logs
+logs/
+*.log
+
+# Database
+*.sqlite
+*.db
+database.sqlite
+
+# IDE - VSCode
+.vscode/
+*.code-workspace
+
+# IDE - IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# IDE - Eclipse
+.metadata
+.recommenders
+.settings/
+.project
+.classpath
+
+# IDE - NetBeans
+nbproject/private/
+build/
+nbbuild/
+dist/
+nbdist/
+.nb-gradle/
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Build outputs
+build/
+dist/
+*.class
+
+# Coverage reports
+coverage/
+.nyc_output/
+
+# Test outputs
+test-results/
+*.test.js.snap
+
+# Compiled files
+*.com
+*.dll
+*.exe
+*.o
+*.so
+
+# Package files
+*.7z
+*.dmg
+*.gz
+*.iso
+*.jar
+*.rar
+*.tar
+*.zip
+
+# Spring Boot
+spring-boot-*.log
+application-*.properties
+application-*.yml
+
+# MacOS
+__MACOSX/

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Management - Inventory System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">InventoryPro</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>Product Management</h1>
+        
+        <div class="simple-options">
+            <a href="#" id="btnAddProduct" class="option-button">Add New Product</a>
+            <a href="#" id="btnViewProducts" class="option-button">View All Products</a>
+            <a href="#" id="btnFindProduct" class="option-button">Find Product by ID</a>
+            <a href="#" id="btnUpdateProduct" class="option-button">Update Product</a>
+            <a href="#" id="btnDeleteProduct" class="option-button">Delete Product</a>
+            <a href="/" class="option-button">Back to Home</a>
+        </div>
+
+        <div id="productsResult" class="result"></div>
+
+        <div id="addProductForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Add Product</h2>
+            <div class="form-grid">
+                <input type="text" id="apName" placeholder="Name" required>
+                <input type="text" id="apCategory" placeholder="Category" required>
+                <input type="number" step="0.01" id="apPrice" placeholder="Price" required>
+                <input type="number" id="apStock" placeholder="Stock Quantity" value="0">
+                <input type="number" id="apThreshold" placeholder="Threshold" value="10">
+                <input type="number" id="apSupplierId" placeholder="Supplier ID (optional)">
+            </div>
+            <button id="apSubmit" class="option-button">Create</button>
+        </div>
+
+        <div id="findProductForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Find Product by ID</h2>
+            <input type="number" id="fpId" placeholder="Product ID">
+            <button id="fpSubmit" class="option-button">Find</button>
+            <div id="fpResult" class="result" style="margin-top:12px;"></div>
+        </div>
+
+        <div id="updateProductForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Update Product</h2>
+            <input type="number" id="upId" placeholder="Product ID">
+            <div class="form-grid">
+                <input type="text" id="upName" placeholder="Name">
+                <input type="text" id="upCategory" placeholder="Category">
+                <input type="number" step="0.01" id="upPrice" placeholder="Price">
+                <input type="number" id="upStock" placeholder="Stock Quantity">
+                <input type="number" id="upThreshold" placeholder="Threshold">
+                <input type="number" id="upSupplierId" placeholder="Supplier ID">
+            </div>
+            <button id="upSubmit" class="option-button">Update</button>
+        </div>
+
+        <div id="deleteProductForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Delete Product</h2>
+            <input type="number" id="dpId" placeholder="Product ID">
+            <button id="dpSubmit" class="option-button">Delete</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2023 InventoryPro</p>
+        </div>
+    </footer>
+    <script>
+    const api = {
+        get: async (url) => {
+            try {
+                const r = await fetch(url);
+                if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                return await r.json();
+            } catch (e) {
+                alert('Error: ' + e.message);
+                throw e;
+            }
+        },
+        post: async (url, body) => {
+            try {
+                const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+                if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                return await r.json();
+            } catch (e) {
+                alert('Error: ' + e.message);
+                throw e;
+            }
+        },
+        put: async (url, body) => {
+            try {
+                const r = await fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+                if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                return await r.json();
+            } catch (e) {
+                alert('Error: ' + e.message);
+                throw e;
+            }
+        },
+        del: async (url) => {
+            try {
+                const r = await fetch(url, {method:'DELETE'});
+                if (!r.ok) throw new Error(`HTTP ${r.status}: ${r.statusText}`);
+                return r;
+            } catch (e) {
+                alert('Error: ' + e.message);
+                throw e;
+            }
+        }
+    };
+
+    const productsTable = (items) => {
+        if (!Array.isArray(items)) items = [];
+        const rows = items.map(p => `
+            <tr>
+                <td>${p.id ?? ''}</td>
+                <td>${p.name ?? ''}</td>
+                <td>${p.category ?? ''}</td>
+                <td>${p.price ?? ''}</td>
+                <td>${p.stockQuantity ?? ''}</td>
+                <td>${p.threshold ?? ''}</td>
+                <td>${p.supplier && p.supplier.name ? p.supplier.name : ''}</td>
+            </tr>
+        `).join('');
+        return `<table class="data-table"><thead><tr>
+            <th>ID</th><th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th>Threshold</th><th>Supplier</th>
+        </tr></thead><tbody>${rows}</tbody></table>`;
+    };
+
+    function show(elId) {
+        ['addProductForm','findProductForm','updateProductForm','deleteProductForm'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = (id === elId) ? 'block' : 'none';
+        });
+    }
+
+    document.getElementById('btnViewProducts').addEventListener('click', async (e) => {
+        e.preventDefault();
+        try {
+            const data = await api.get('/api/products');
+            document.getElementById('productsResult').innerHTML = productsTable(data);
+        } catch (e) {
+            console.error(e);
+        }
+    });
+
+    document.getElementById('btnAddProduct').addEventListener('click', (e) => { e.preventDefault(); show('addProductForm'); });
+    document.getElementById('btnFindProduct').addEventListener('click', (e) => { e.preventDefault(); show('findProductForm'); });
+    document.getElementById('btnUpdateProduct').addEventListener('click', (e) => { e.preventDefault(); show('updateProductForm'); });
+    document.getElementById('btnDeleteProduct').addEventListener('click', (e) => { e.preventDefault(); show('deleteProductForm'); });
+
+    document.getElementById('apSubmit').addEventListener('click', async () => {
+        const name = document.getElementById('apName').value.trim();
+        const category = document.getElementById('apCategory').value.trim();
+        const price = document.getElementById('apPrice').value;
+        
+        if (!name || !category || !price) {
+            alert('Please fill in Name, Category, and Price');
+            return;
+        }
+        
+        try {
+            const body = {
+                name: name,
+                category: category,
+                price: parseFloat(price),
+                stockQuantity: parseInt(document.getElementById('apStock').value || '0'),
+                threshold: parseInt(document.getElementById('apThreshold').value || '10'),
+                supplierId: document.getElementById('apSupplierId').value ? parseInt(document.getElementById('apSupplierId').value) : null
+            };
+            const created = await api.post('/api/products', body);
+            alert('Product created with ID ' + created.id);
+            document.getElementById('apName').value = '';
+            document.getElementById('apCategory').value = '';
+            document.getElementById('apPrice').value = '';
+            document.getElementById('apStock').value = '0';
+            document.getElementById('apThreshold').value = '10';
+            document.getElementById('apSupplierId').value = '';
+            const data = await api.get('/api/products');
+            document.getElementById('productsResult').innerHTML = productsTable(data);
+        } catch (e) {
+            console.error(e);
+        }
+    });
+
+    document.getElementById('fpSubmit').addEventListener('click', async () => {
+        const id = parseInt(document.getElementById('fpId').value);
+        if (!id) {
+            alert('Please enter a Product ID');
+            return;
+        }
+        try {
+            const p = await api.get('/api/products/' + id);
+            document.getElementById('fpResult').innerHTML = productsTable([p]);
+        } catch (e) {
+            console.error(e);
+        }
+    });
+
+    // Helper functions for update
+    function v(x){ return x && x.trim() ? x.trim() : null; }
+    function n(x){ return x ? parseFloat(x) : null; }
+    function i(x){ return x ? parseInt(x) : null; }
+    
+    document.getElementById('upSubmit').addEventListener('click', async () => {
+        const id = parseInt(document.getElementById('upId').value);
+        if (!id) {
+            alert('Please enter a Product ID');
+            return;
+        }
+        try {
+            const body = {
+                name: v(document.getElementById('upName').value),
+                category: v(document.getElementById('upCategory').value),
+                price: n(document.getElementById('upPrice').value),
+                stockQuantity: i(document.getElementById('upStock').value),
+                threshold: i(document.getElementById('upThreshold').value),
+                supplierId: i(document.getElementById('upSupplierId').value)
+            };
+            const updated = await api.put('/api/products/' + id, body);
+            alert('Product updated: ' + updated.id);
+            document.getElementById('upId').value = '';
+            document.getElementById('upName').value = '';
+            document.getElementById('upCategory').value = '';
+            document.getElementById('upPrice').value = '';
+            document.getElementById('upStock').value = '';
+            document.getElementById('upThreshold').value = '';
+            document.getElementById('upSupplierId').value = '';
+            const data = await api.get('/api/products');
+            document.getElementById('productsResult').innerHTML = productsTable(data);
+        } catch (e) {
+            console.error(e);
+        }
+    });
+
+    document.getElementById('dpSubmit').addEventListener('click', async () => {
+        const id = parseInt(document.getElementById('dpId').value);
+        if (!id) {
+            alert('Please enter a Product ID');
+            return;
+        }
+        if (!confirm('Are you sure you want to delete product ID ' + id + '?')) {
+            return;
+        }
+        try {
+            const resp = await api.del('/api/products/' + id);
+            alert('Product deleted successfully');
+            document.getElementById('dpId').value = '';
+            const data = await api.get('/api/products');
+            document.getElementById('productsResult').innerHTML = productsTable(data);
+        } catch (e) {
+            console.error(e);
+        }
+    });
+    </script>
+</body>
+</html>
