@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Management - Inventory System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">InventoryPro</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>Transaction Management</h1>
+        
+        <div class="simple-options">
+            <a href="#" id="btnAddTransaction" class="option-button">Add Stock Movement</a>
+            <a href="#" id="btnViewTransactions" class="option-button">View All Transactions</a>
+            <a href="#" id="btnByProduct" class="option-button">View By Product ID</a>
+            <a href="/" class="option-button">Back to Home</a>
+        </div>
+
+        <div id="transactionsResult" class="result"></div>
+
+        <div id="addTransactionForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Stock Movement</h2>
+            <div class="form-grid">
+                <input type="number" id="atProductId" placeholder="Product ID" required>
+                <input type="number" id="atQuantity" placeholder="Quantity" required>
+            </div>
+            <button id="atIn" class="option-button">Stock In</button>
+            <button id="atOut" class="option-button">Stock Out</button>
+        </div>
+
+        <div id="byProductForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Transactions by Product</h2>
+            <input type="number" id="bpId" placeholder="Product ID">
+            <button id="bpSubmit" class="option-button">View</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2023 InventoryPro</p>
+        </div>
+    </footer>
+    <script>
+    const api = {
+        get: (url) => fetch(url).then(r => r.json()),
+        post: (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(async r => ({ok:r.ok, json: await r.json()}))
+    };
+
+    const txTable = (items) => {
+        if (!Array.isArray(items)) items = [];
+        const rows = items.map(t => `
+            <tr>
+                <td>${t.id ?? ''}</td>
+                <td>${t.product && t.product.id ? t.product.id : ''}</td>
+                <td>${t.quantity ?? ''}</td>
+                <td>${t.type ?? ''}</td>
+                <td>${t.date ?? ''}</td>
+            </tr>
+        `).join('');
+        return `<table class="data-table"><thead><tr>
+            <th>ID</th><th>Product ID</th><th>Qty</th><th>Type</th><th>Date</th>
+        </tr></thead><tbody>${rows}</tbody></table>`;
+    };
+
+    function show(elId) {
+        ['addTransactionForm','byProductForm'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = (id === elId) ? 'block' : 'none';
+        });
+    }
+
+    document.getElementById('btnViewTransactions').addEventListener('click', async (e) => {
+        e.preventDefault();
+        const data = await api.get('/api/transactions');
+        document.getElementById('transactionsResult').innerHTML = txTable(data);
+    });
+
+    document.getElementById('btnAddTransaction').addEventListener('click', (e) => { e.preventDefault(); show('addTransactionForm'); });
+    document.getElementById('btnByProduct').addEventListener('click', (e) => { e.preventDefault(); show('byProductForm'); });
+
+    document.getElementById('atIn').addEventListener('click', async () => {
+        const body = {
+            productId: parseInt(document.getElementById('atProductId').value),
+            quantity: parseInt(document.getElementById('atQuantity').value)
+        };
+        const res = await api.post('/api/transactions/stock-in', body);
+        if (res.ok) alert('Stock in recorded'); else alert('Error: ' + JSON.stringify(res.json));
+        const data = await api.get('/api/transactions');
+        document.getElementById('transactionsResult').innerHTML = txTable(data);
+    });
+
+    document.getElementById('atOut').addEventListener('click', async () => {
+        const body = {
+            productId: parseInt(document.getElementById('atProductId').value),
+            quantity: parseInt(document.getElementById('atQuantity').value)
+        };
+        const res = await api.post('/api/transactions/stock-out', body);
+        if (res.ok) alert('Stock out recorded'); else alert('Error: ' + JSON.stringify(res.json));
+        const data = await api.get('/api/transactions');
+        document.getElementById('transactionsResult').innerHTML = txTable(data);
+    });
+
+    document.getElementById('bpSubmit').addEventListener('click', async () => {
+        const id = parseInt(document.getElementById('bpId').value);
+        const data = await api.get('/api/transactions/product/' + id);
+        document.getElementById('transactionsResult').innerHTML = txTable(data);
+    });
+    </script>
+</body>
+</html>

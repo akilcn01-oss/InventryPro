@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Management - Inventory System</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <a href="/" class="logo">InventoryPro</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>Supplier Management</h1>
+        
+        <div class="simple-options">
+            <a href="#" id="btnAddSupplier" class="option-button">Add New Supplier</a>
+            <a href="#" id="btnViewSuppliers" class="option-button">View All Suppliers</a>
+            <a href="#" id="btnFindSupplier" class="option-button">Find Supplier by ID</a>
+            <a href="#" id="btnUpdateSupplier" class="option-button">Update Supplier</a>
+            <a href="#" id="btnDeleteSupplier" class="option-button">Delete Supplier</a>
+            <a href="/" class="option-button">Back to Home</a>
+        </div>
+
+        <div id="suppliersResult" class="result"></div>
+
+        <div id="addSupplierForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Add Supplier</h2>
+            <div class="form-grid">
+                <input type="text" id="asName" placeholder="Name" required>
+                <input type="text" id="asContact" placeholder="Contact Info" required>
+            </div>
+            <button id="asSubmit" class="option-button">Create</button>
+        </div>
+
+        <div id="findSupplierForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Find Supplier by ID</h2>
+            <input type="number" id="fsId" placeholder="Supplier ID">
+            <button id="fsSubmit" class="option-button">Find</button>
+            <div id="fsResult" class="result" style="margin-top:12px;"></div>
+        </div>
+
+        <div id="updateSupplierForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Update Supplier</h2>
+            <input type="number" id="usId" placeholder="Supplier ID">
+            <div class="form-grid">
+                <input type="text" id="usName" placeholder="Name">
+                <input type="text" id="usContact" placeholder="Contact Info">
+            </div>
+            <button id="usSubmit" class="option-button">Update</button>
+        </div>
+
+        <div id="deleteSupplierForm" class="form" style="display:none; margin-top:16px;">
+            <h2>Delete Supplier</h2>
+            <input type="number" id="dsId" placeholder="Supplier ID">
+            <button id="dsSubmit" class="option-button">Delete</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2023 InventoryPro</p>
+        </div>
+    </footer>
+    <script>
+    const api = {
+        get: (url) => fetch(url).then(r => r.json()),
+        post: (url, body) => fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json()),
+        put: (url, body) => fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json()),
+        del: (url) => fetch(url, {method:'DELETE'})
+    };
+
+    const suppliersTable = (items) => {
+        if (!Array.isArray(items)) items = [];
+        const rows = items.map(s => `
+            <tr>
+                <td>${s.id ?? ''}</td>
+                <td>${s.name ?? ''}</td>
+                <td>${s.contactInfo ?? ''}</td>
+            </tr>
+        `).join('');
+        return `<table class="data-table"><thead><tr>
+            <th>ID</th><th>Name</th><th>Contact</th>
+        </tr></thead><tbody>${rows}</tbody></table>`;
+    };
+
+    function show(elId) {
+        ['addSupplierForm','findSupplierForm','updateSupplierForm','deleteSupplierForm'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = (id === elId) ? 'block' : 'none';
+        });
+    }
+
+    document.getElementById('btnViewSuppliers').addEventListener('click', async (e) => {
+        e.preventDefault();
+        const data = await api.get('/api/suppliers');
+        document.getElementById('suppliersResult').innerHTML = suppliersTable(data);
+    });
+
+    document.getElementById('btnAddSupplier').addEventListener('click', (e) => { e.preventDefault(); show('addSupplierForm'); });
+    document.getElementById('btnFindSupplier').addEventListener('click', (e) => { e.preventDefault(); show('findSupplierForm'); });
+    document.getElementById('btnUpdateSupplier').addEventListener('click', (e) => { e.preventDefault(); show('updateSupplierForm'); });
+    document.getElementById('btnDeleteSupplier').addEventListener('click', (e) => { e.preventDefault(); show('deleteSupplierForm'); });
+
+    document.getElementById('asSubmit').addEventListener('click', async () => {
+        const body = {
+            name: document.getElementById('asName').value,
+            contactInfo: document.getElementById('asContact').value
+        };
+        const created = await api.post('/api/suppliers', body);
+        alert('Supplier created with ID ' + created.id);
+        const data = await api.get('/api/suppliers');
+        document.getElementById('suppliersResult').innerHTML = suppliersTable(data);
+    });
+
+    document.getElementById('fsSubmit').addEventListener('click', async () => {
+        const id = parseInt(document.getElementById('fsId').value);
+        const s = await api.get('/api/suppliers/' + id);
+        document.getElementById('fsResult').innerHTML = suppliersTable([s]);
+    });
+
+    document.getElementById('usSubmit').addEventListener('click', async () => {
+        const id = parseInt(document.getElementById('usId').value);
+        const body = {
+            name: v(document.getElementById('usName').value),
+            contactInfo: v(document.getElementById('usContact').value)
+        };
+        function v(x){ return x && x.trim() ? x.trim() : null; }
+        const updated = await api.put('/api/suppliers/' + id, body);
+        alert('Supplier updated: ' + updated.id);
+        const data = await api.get('/api/suppliers');
+        document.getElementById('suppliersResult').innerHTML = suppliersTable(data);
+    });
+
+    document.getElementById('dsSubmit').addEventListener('click', async () => {
+        const id = parseInt(document.getElementById('dsId').value);
+        const resp = await api.del('/api/suppliers/' + id);
+        if (resp.ok) alert('Supplier deleted'); else alert('Delete failed');
+        const data = await api.get('/api/suppliers');
+        document.getElementById('suppliersResult').innerHTML = suppliersTable(data);
+    });
+    </script>
+</body>
+</html>
