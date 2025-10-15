@@ -3,36 +3,441 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inventory Management System</title>
-    <link rel="stylesheet" href="/css/style.css">
+    <title>InventoryPro - Advanced Inventory Management Dashboard</title>
+    <link rel="stylesheet" href="css/modern-style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <header class="header">
-        <div class="container">
-            <a href="/" class="logo">InventoryPro</a>
-        </div>
-    </header>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">
+                        <i class="fas fa-boxes"></i>
+                    </div>
+                    <span class="logo-text">InventoryPro</span>
+                </div>
+            </div>
+            
+            <nav class="nav-menu">
+                <ul>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active" data-page="dashboard">
+                            <span class="icon"><i class="fas fa-tachometer-alt"></i></span>
+                            <span class="text">Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="products">
+                            <span class="icon"><i class="fas fa-box"></i></span>
+                            <span class="text">Products</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="suppliers">
+                            <span class="icon"><i class="fas fa-truck"></i></span>
+                            <span class="text">Suppliers</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="transactions">
+                            <span class="icon"><i class="fas fa-exchange-alt"></i></span>
+                            <span class="text">Transactions</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="inventory">
+                            <span class="icon"><i class="fas fa-warehouse"></i></span>
+                            <span class="text">Inventory Status</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="analytics">
+                            <span class="icon"><i class="fas fa-chart-line"></i></span>
+                            <span class="text">Analytics</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="reports">
+                            <span class="icon"><i class="fas fa-file-alt"></i></span>
+                            <span class="text">Reports</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-page="settings">
+                            <span class="icon"><i class="fas fa-cog"></i></span>
+                            <span class="text">Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
 
-    <section class="hero simple-hero">
-        <div class="container">
-            <h1>Inventory Management System</h1>
-        </div>
-    </section>
+        <!-- Main Content -->
+        <main class="main-content" id="mainContent">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="btn btn-outline btn-sm" id="sidebarToggle">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="header-title">Dashboard</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" id="refreshData">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                    <button class="btn btn-primary btn-sm" id="quickAdd">
+                        <i class="fas fa-plus"></i>
+                        Quick Add
+                    </button>
+                    <div class="user-menu">
+                        <button class="btn btn-outline btn-sm">
+                            <i class="fas fa-user"></i>
+                            Admin
+                        </button>
+                    </div>
+                </div>
+            </header>
 
-    <div class="container">
-        <div class="simple-options">
-            <a href="/products.html" class="option-button">Products</a>
-            <a href="/suppliers.html" class="option-button">Suppliers</a>
-            <a href="/transactions.html" class="option-button">Transactions</a>
-            <a href="/inventory.html" class="option-button">Inventory</a>
-            <a href="/swagger-ui/index.html" class="option-button">API Documentation</a>
+            <!-- Dashboard Content -->
+            <div id="dashboardContent">
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Products</span>
+                            <div class="stat-icon bg-primary">
+                                <i class="fas fa-box"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalProducts">0</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>12% from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card success">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Stock Value</span>
+                            <div class="stat-icon bg-success">
+                                <i class="fas fa-dollar-sign"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalValue">$0</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>8% from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card warning">
+                        <div class="stat-header">
+                            <span class="stat-title">Low Stock Items</span>
+                            <div class="stat-icon bg-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="lowStockCount">0</div>
+                        <div class="stat-change negative">
+                            <i class="fas fa-arrow-down"></i>
+                            <span>3 items need attention</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card danger">
+                        <div class="stat-header">
+                            <span class="stat-title">Total Suppliers</span>
+                            <div class="stat-icon bg-danger">
+                                <i class="fas fa-truck"></i>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="totalSuppliers">0</div>
+                        <div class="stat-change positive">
+                            <i class="fas fa-arrow-up"></i>
+                            <span>2 new this month</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="card" style="margin-bottom: 2rem;">
+                    <div class="card-header">
+                        <h3 class="card-title">Quick Actions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-flex gap-3" style="flex-wrap: wrap;">
+                            <button class="btn btn-primary" onclick="showAddProductModal()">
+                                <i class="fas fa-plus"></i>
+                                Add Product
+                            </button>
+                            <button class="btn btn-success" onclick="showStockInModal()">
+                                <i class="fas fa-arrow-down"></i>
+                                Stock In
+                            </button>
+                            <button class="btn btn-warning" onclick="showStockOutModal()">
+                                <i class="fas fa-arrow-up"></i>
+                                Stock Out
+                            </button>
+                            <button class="btn btn-outline" onclick="showAddSupplierModal()">
+                                <i class="fas fa-truck"></i>
+                                Add Supplier
+                            </button>
+                            <button class="btn btn-outline" onclick="generateReport()">
+                                <i class="fas fa-file-pdf"></i>
+                                Generate Report
+                            </button>
+                            <button class="btn btn-outline" onclick="exportData()">
+                                <i class="fas fa-download"></i>
+                                Export Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Low Stock Alerts -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <!-- Recent Transactions -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Transactions</h3>
+                            <button class="btn btn-outline btn-sm" onclick="loadPage('transactions')">
+                                View All
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentTransactions">
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    Loading transactions...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Alerts -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Low Stock Alerts</h3>
+                            <span class="badge badge-warning" id="lowStockBadge">0</span>
+                        </div>
+                        <div class="card-body">
+                            <div id="lowStockAlerts">
+                                <div class="text-center text-muted">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                    Loading alerts...
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Products Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Top Products by Stock Value</h3>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline btn-sm" onclick="refreshChart()">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="exportChart()">
+                                <i class="fas fa-download"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="topProductsChart" style="height: 300px;">
+                            <div class="text-center text-muted" style="padding: 100px 0;">
+                                <i class="fas fa-chart-bar" style="font-size: 3rem; margin-bottom: 1rem; display: block;"></i>
+                                Chart will load here
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Content Area -->
+            <div id="dynamicContent" style="display: none;">
+                <!-- Content will be loaded dynamically -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Modals -->
+    <!-- Quick Add Product Modal -->
+    <div class="modal" id="addProductModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Product</h3>
+                <button class="modal-close" onclick="closeModal('addProductModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addProductForm">
+                    <div class="form-group">
+                        <label class="form-label">Product Name</label>
+                        <input type="text" class="form-control" id="productName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Category</label>
+                        <select class="form-control form-select" id="productCategory" required>
+                            <option value="">Select Category</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Food">Food</option>
+                            <option value="Books">Books</option>
+                            <option value="Home">Home & Garden</option>
+                            <option value="Sports">Sports</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Price ($)</label>
+                            <input type="number" class="form-control" id="productPrice" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Initial Stock</label>
+                            <input type="number" class="form-control" id="productStock" value="0">
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="form-group">
+                            <label class="form-label">Low Stock Threshold</label>
+                            <input type="number" class="form-control" id="productThreshold" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Supplier</label>
+                            <select class="form-control form-select" id="productSupplier">
+                                <option value="">No Supplier</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('addProductModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addProduct()">
+                    <i class="fas fa-plus"></i>
+                    Add Product
+                </button>
+            </div>
         </div>
     </div>
 
-    <footer class="footer">
-        <div class="container">
-            <p>&copy; 2023 InventoryPro</p>
+    <!-- Stock In Modal -->
+    <div class="modal" id="stockInModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Stock In</h3>
+                <button class="modal-close" onclick="closeModal('stockInModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="stockInForm">
+                    <div class="form-group">
+                        <label class="form-label">Product</label>
+                        <select class="form-control form-select" id="stockInProduct" required>
+                            <option value="">Select Product</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="stockInQuantity" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes (Optional)</label>
+                        <textarea class="form-control" id="stockInNotes" rows="3" placeholder="Add any notes about this stock in..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('stockInModal')">Cancel</button>
+                <button class="btn btn-success" onclick="processStockIn()">
+                    <i class="fas fa-arrow-down"></i>
+                    Add Stock
+                </button>
+            </div>
         </div>
-    </footer>
+    </div>
+
+    <!-- Stock Out Modal -->
+    <div class="modal" id="stockOutModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Stock Out</h3>
+                <button class="modal-close" onclick="closeModal('stockOutModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="stockOutForm">
+                    <div class="form-group">
+                        <label class="form-label">Product</label>
+                        <select class="form-control form-select" id="stockOutProduct" required>
+                            <option value="">Select Product</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Quantity</label>
+                        <input type="number" class="form-control" id="stockOutQuantity" min="1" required>
+                        <small class="text-muted">Available: <span id="availableStock">0</span></small>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Reason</label>
+                        <select class="form-control form-select" id="stockOutReason">
+                            <option value="sale">Sale</option>
+                            <option value="damaged">Damaged</option>
+                            <option value="expired">Expired</option>
+                            <option value="returned">Returned</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Notes (Optional)</label>
+                        <textarea class="form-control" id="stockOutNotes" rows="3" placeholder="Add any notes about this stock out..."></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('stockOutModal')">Cancel</button>
+                <button class="btn btn-warning" onclick="processStockOut()">
+                    <i class="fas fa-arrow-up"></i>
+                    Remove Stock
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Supplier Modal -->
+    <div class="modal" id="addSupplierModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Supplier</h3>
+                <button class="modal-close" onclick="closeModal('addSupplierModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="addSupplierForm">
+                    <div class="form-group">
+                        <label class="form-label">Supplier Name</label>
+                        <input type="text" class="form-control" id="supplierName" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Contact Information</label>
+                        <textarea class="form-control" id="supplierContact" rows="3" placeholder="Email, phone, address..." required></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeModal('addSupplierModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="addSupplier()">
+                    <i class="fas fa-plus"></i>
+                    Add Supplier
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/dashboard.js"></script>
 </body>
 </html>
